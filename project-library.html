@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First Library | The Foundation</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+  <meta name="description"
+    content="Help establish the Foundation's first library. Contribute used books or offer collections for negotiable bulk purchase.">
+  <meta property="og:title" content="First Library | The Foundation">
+  <meta property="og:description"
+    content="Contribute used books or offer collections in bulk (negotiable) to help build the Foundation's first library.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Barlow+Condensed:wght@300;400&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #fff;
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      color: #111;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 300;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: clamp(32px, 5vh, 56px) clamp(24px, 5vw, 64px) clamp(24px, 4vh, 36px);
+      background: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ── SUBTLE BACKGROUND IMAGE ── */
+    .bg-image {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.94) 55%, rgba(255, 255, 255, 0.68) 100%),
+        url('library.jpg');
+      background-size: cover;
+      background-position: right center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      animation: fadeInBg 1.5s ease-out 0.2s forwards;
+    }
+
+    @keyframes fadeInBg {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* ── TOP SIGNATURE RULE ── */
+    .rule {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #111;
+      transform-origin: left;
+      transform: scaleX(0);
+      animation: grow 1s cubic-bezier(.77, 0, .18, 1) .1s forwards;
+      z-index: 1000;
+    }
+
+    @keyframes grow {
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes up {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .rb-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      will-change: transform;
+    }
+
+    /* ── BREADCRUMB HEADER ── */
+    .page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 720px;
+      width: 100%;
+      margin-bottom: clamp(44px, 8vh, 84px);
+      opacity: 0;
+      animation: up .8s ease .35s forwards;
+    }
+
+    .page-nav a {
+      font-size: 9px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: #aaa;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .page-nav a:hover {
+      color: #111;
+    }
+
+    .page-nav .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    /* ── MAIN CONTAINER ── */
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      opacity: 0;
+      animation: up .8s ease .65s forwards;
+    }
+
+    /* ── TYPOGRAPHY PRIMITIVES ── */
+    .label {
+      font-size: 9px;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: clamp(14px, 2.5vh, 22px);
+      display: block;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -.015em;
+      color: #111;
+      margin-bottom: clamp(20px, 3vh, 28px);
+    }
+
+    .title em,
+    .section-title em {
+      font-style: italic;
+      color: #999;
+    }
+
+    .statement {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(15px, 1.8vw, 17px);
+      line-height: 1.75;
+      color: #666;
+      max-width: 540px;
+      margin-bottom: clamp(36px, 5vh, 48px);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(26px, 3.8vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -.01em;
+      color: #111;
+      margin-bottom: 16px;
+    }
+
+    .prose {
+      font-size: 15px;
+      line-height: 1.75;
+      color: #555;
+      max-width: 600px;
+    }
+
+    .prose p + p {
+      margin-top: 14px;
+    }
+
+    /* ── HERO JUMP LINKS ── */
+    .jump-nav {
+      display: flex;
+      flex-direction: column;
+      max-width: 440px;
+    }
+
+    .jump-nav a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-top: 1px solid #e9e9e9;
+      text-decoration: none;
+      color: #999;
+      font-size: 10px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .jump-nav a:last-child {
+      border-bottom: 1px solid #e9e9e9;
+    }
+
+    .jump-nav a:hover {
+      color: #111;
+      border-top-color: #111;
+    }
+
+    .jump-nav a span {
+      font-size: 14px;
+      letter-spacing: 0;
+      transition: transform .2s ease;
+    }
+
+    .jump-nav a:hover span {
+      transform: translateY(2px);
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding-top: clamp(56px, 8vh, 84px);
+      scroll-margin-top: 32px;
+    }
+
+    .section-divider {
+      border-top: 1px solid #eee;
+      margin-top: clamp(56px, 8vh, 84px);
+    }
+
+    /* ── TWO PATHWAYS ── */
+    .pathways {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 48px;
+      margin-top: 12px;
+    }
+
+    .pathway {
+      padding-top: 20px;
+      border-top: 1px solid #111;
+    }
+
+    .pathway-num {
+      font-size: 9px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .pathway h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.25;
+      color: #111;
+      margin-bottom: 12px;
+    }
+
+    .pathway h3 em {
+      font-style: italic;
+      color: #888;
+    }
+
+    .pathway p {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #555;
+      margin-bottom: 16px;
+    }
+
+    .pathway-cta {
+      background: none;
+      border: none;
+      padding: 0 0 3px;
+      border-bottom: 1px solid #ccc;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: #666;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .pathway-cta:hover {
+      color: #111;
+      border-color: #111;
+    }
+
+    /* ── CATEGORY LEDGER ── */
+    .ledger {
+      margin-top: 24px;
+      border-top: 1px solid #eee;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+      align-items: baseline;
+    }
+
+    .ledger-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: #111;
+    }
+
+    .ledger-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #777;
+      letter-spacing: .02em;
+    }
+
+    .condition-note {
+      margin-top: 22px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #777;
+      max-width: 600px;
+    }
+
+    /* ── HOW IT WORKS STEPS ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 32px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #eee;
+    }
+
+    .step-index {
+      font-size: 9px;
+      letter-spacing: .3em;
+      color: #bbb;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .step-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: #111;
+      margin-bottom: 6px;
+      font-weight: 400;
+    }
+
+    .step-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #777;
+    }
+
+    /* ── FORM SECTION ── */
+    .form-intro {
+      margin-bottom: 28px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 28px;
+      border-bottom: 1px solid #e9e9e9;
+      margin-bottom: 32px;
+    }
+
+    .mode-tab {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 12px 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: #aaa;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #555;
+    }
+
+    .mode-tab[aria-selected="true"] {
+      color: #111;
+    }
+
+    .mode-tab[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: #111;
+    }
+
+    .mode-banner {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #666;
+      padding: 14px 18px;
+      background: #fafafa;
+      border-left: 1px solid #111;
+      margin-bottom: 28px;
+    }
+
+    .book-form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 9.5px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: #888;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-label .req {
+      color: #111;
+      font-size: 10px;
+    }
+
+    .field-label .opt {
+      color: #bbb;
+      letter-spacing: .16em;
+      font-size: 8.5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #d9d9d9;
+      border-radius: 0;
+      background: transparent;
+      padding: 10px 2px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      font-weight: 300;
+      letter-spacing: .02em;
+      color: #111;
+      transition: border-color .2s ease, background-color .2s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field select {
+      background-image: linear-gradient(45deg, transparent 50%, #999 50%),
+        linear-gradient(135deg, #999 50%, transparent 50%);
+      background-position: calc(100% - 10px) 52%, calc(100% - 5px) 52%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 24px;
+      cursor: pointer;
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+      padding: 10px 12px;
+      border: 1px solid #e2e2e2;
+      background: #fafafa;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #c2c2c2;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #111;
+    }
+
+    .field textarea:focus {
+      background: #fff;
+    }
+
+    .field.has-error input,
+    .field.has-error select,
+    .field.has-error textarea {
+      border-color: #111;
+      background: #fafafa;
+    }
+
+    .field-error {
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: #111;
+      display: none;
+    }
+
+    .field.has-error .field-error {
+      display: block;
+    }
+
+    /* ── CHIP TOGGLES (CATEGORIES & HANDOVER) ── */
+    fieldset.field {
+      border: none;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chip-option {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+    }
+
+    .chip-option input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .chip-option span {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid #e2e2e2;
+      font-size: 10.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #777;
+      background: #fff;
+      transition: all .2s ease;
+      user-select: none;
+    }
+
+    .chip-option:hover span {
+      border-color: #999;
+      color: #111;
+    }
+
+    .chip-option input:checked + span {
+      background: #111;
+      border-color: #111;
+      color: #fff;
+    }
+
+    .chip-option input:focus-visible + span {
+      outline: 2px solid #111;
+      outline-offset: 2px;
+    }
+
+    .bulk-only {
+      display: none;
+    }
+
+    .bulk-only.visible {
+      display: contents;
+    }
+
+    /* ── HONEYPOT ── */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    /* ── SUBMIT ROW ── */
+    .submit-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px 24px;
+      padding-top: 12px;
+    }
+
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 15px 32px;
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color .22s ease, color .22s ease, transform .15s ease;
+    }
+
+    .btn-submit:hover {
+      background: #fff;
+      color: #111;
+    }
+
+    .btn-submit:active {
+      transform: translateY(1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .btn-submit .arrow {
+      font-size: 14px;
+      letter-spacing: 0;
+      transition: transform .2s ease;
+    }
+
+    .btn-submit:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      background: #fff;
+      color: #111;
+      border: 1px solid #d5d5d5;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #111;
+      background: #fafafa;
+    }
+
+    .form-footnote {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #999;
+      letter-spacing: .03em;
+    }
+
+    .form-status {
+      display: none;
+      padding: 12px 16px;
+      border-left: 1px solid #111;
+      background: #fafafa;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .form-status.visible {
+      display: block;
+    }
+
+    /* ── EMBED CONTAINER (TALLY / TYPEFORM / GOOGLE FORM) ── */
+    .embed-wrapper {
+      display: none;
+      width: 100%;
+      min-height: 540px;
+      border: 1px solid #eee;
+      background: #fafafa;
+    }
+
+    .embed-wrapper.active {
+      display: block;
+    }
+
+    .embed-wrapper.tally {
+      border: none;
+      background: transparent;
+      min-height: 600px;
+    }
+
+    .embed-wrapper iframe {
+      width: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    .embed-wrapper:not(.tally) iframe {
+      height: 600px;
+    }
+
+    .embed-wrapper.tally iframe {
+      background: transparent;
+      min-height: 680px;
+    }
+
+    .embed-fallback {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      letter-spacing: .04em;
+      color: #999;
+    }
+
+    .embed-fallback a {
+      color: #555;
+      text-decoration: none;
+      border-bottom: 1px solid #ccc;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .embed-fallback a:hover {
+      color: #111;
+      border-color: #111;
+    }
+
+    /* ── CONFIRMATION PANEL ── */
+    .confirmation {
+      display: none;
+      padding: 32px 0 8px;
+      border-top: 1px solid #111;
+      animation: up .5s ease forwards;
+    }
+
+    .confirmation.visible {
+      display: block;
+    }
+
+    .confirmation h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: 26px;
+      color: #111;
+      margin-bottom: 10px;
+    }
+
+    .confirmation h3 em {
+      font-style: italic;
+      color: #888;
+    }
+
+    .confirmation p {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #555;
+      max-width: 580px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: #fafafa;
+      border: 1px solid #eee;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #333;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 20px;
+    }
+
+    .confirmation-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .preview-note {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #888;
+      line-height: 1.65;
+    }
+
+    /* ── ACCESSIBILITY FOCUS ── */
+    a:focus-visible,
+    button:focus-visible {
+      outline: 1px solid #111;
+      outline-offset: 3px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 720px;
+      width: 100%;
+      margin-top: clamp(56px, 9vh, 96px);
+      padding-top: 28px;
+      border-top: 1px solid #eee;
+      opacity: 0;
+      animation: up .8s ease 1s forwards;
+    }
+
+    footer p {
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: #ccc;
+      line-height: 2;
+    }
+
+    footer a {
+      color: #aaa;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(204, 204, 204, .45);
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    footer a:hover {
+      color: #111;
+      border-color: #111;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .bg-image {
+        display: none;
+      }
+
+      .pathways {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 36px 24px 28px;
+      }
+
+      .title {
+        font-size: 36px;
+      }
+
+      .ledger-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .mode-tabs {
+        gap: 20px;
+      }
+
+      .btn-submit {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .rule {
+        transform: scaleX(1);
+      }
+
+      .page-nav,
+      main,
+      footer,
+      .bg-image {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-image" aria-hidden="true"></div>
+  <div class="rule" aria-hidden="true"></div>
+
+  <div class="rb-scroll">
+    <header class="page-nav">
+      <a href="/">The Foundation</a>
+      <nav class="nav-links" aria-label="Site navigation">
+        <a href="about.html">About</a>
+        <a href="writings.html">Writings</a>
+      </nav>
+    </header>
+
+    <main>
+      <p class="label">First Library · Open Call</p>
+
+      <h1 class="title">
+        Give used books<br>
+        <em>a second life.</em>
+      </h1>
+
+      <p class="statement">
+        We are establishing the Foundation's first library — inviting thoughtful readers, homes, and bookkeepers to
+        contribute pre-loved books or offer collections for negotiable bulk purchase.
+      </p>
+
+      <nav class="jump-nav" aria-label="Page sections">
+        <a href="#contribute-form">
+          Contribute or Offer Books <span aria-hidden="true">↓</span>
+        </a>
+        <a href="#collection">
+          What We Are Collecting <span aria-hidden="true">↓</span>
+        </a>
+      </nav>
+
+      <!-- TWO PATHWAYS -->
+      <section id="pathways" aria-labelledby="pathways-heading">
+        <span class="label" id="pathways-heading">Two Ways to Take Part</span>
+        <div class="pathways">
+          <article class="pathway">
+            <span class="pathway-num">01 · Contribution</span>
+            <h3>Donate <em>used books</em></h3>
+            <p>
+              Pass on books you have finished so another reader can discover them. From a single meaningful title to
+              boxes cleared from your shelf, every readable volume helps build our founding collection.
+            </p>
+            <button type="button" class="pathway-cta" data-select-mode="donate" id="ctaDonate">
+              Offer a donation →
+            </button>
+          </article>
+
+          <article class="pathway">
+            <span class="pathway-num">02 · Acquisition</span>
+            <h3>Bulk purchase <em>(negotiable)</em></h3>
+            <p>
+              Holding a larger collection, closing shop inventory, estate library, or curated lots? Share the details
+              and volume — we are open to purchasing in bulk with fair terms agreed upon together.
+            </p>
+            <button type="button" class="pathway-cta" data-select-mode="bulk" id="ctaBulk">
+              Discuss a bulk lot →
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- COLLECTION GUIDE -->
+      <section id="collection" class="section-divider" aria-labelledby="collection-heading">
+        <span class="label" id="collection-heading">What We Are Collecting</span>
+        <h2 class="section-title">Shelves built for <em>quiet thought.</em></h2>
+        <div class="prose">
+          <p>
+            Our first library aims to gather timeless books across ideas, craft, story, and lived wisdom — in English,
+            Bahasa Melayu, and other languages accessible to the community.
+          </p>
+        </div>
+
+        <div class="ledger" role="list">
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">Philosophy &amp; Thought</div>
+            <div class="ledger-desc">Ethics, essays, spirituality, logic, reflections, and humanities</div>
+          </div>
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">Literature &amp; Fiction</div>
+            <div class="ledger-desc">Classics, contemporary novels, poetry, anthologies, and Malay literature</div>
+          </div>
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">History &amp; Society</div>
+            <div class="ledger-desc">Biographies, regional heritage, culture, civics, and social commentary</div>
+          </div>
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">Finance &amp; Work</div>
+            <div class="ledger-desc">Economics, entrepreneurship, stewardship, and practical craft</div>
+          </div>
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">Science &amp; Knowledge</div>
+            <div class="ledger-desc">Natural sciences, psychology, technology, and general reference</div>
+          </div>
+          <div class="ledger-row" role="listitem">
+            <div class="ledger-title">Youth &amp; Self-Growth</div>
+            <div class="ledger-desc">Character building, education, communication, and young-reader picks</div>
+          </div>
+        </div>
+
+        <p class="condition-note">
+          Condition guideline: clean, intact, and readable books are warmly welcomed — light shelf wear or gentle pencil
+          notes are fine. Please avoid moldy, heavily torn, water-damaged books, or outdated exam workbooks.
+        </p>
+
+        <div class="steps-grid" aria-label="How the process works">
+          <div>
+            <span class="step-index">Step 01</span>
+            <h3 class="step-heading">Share the details</h3>
+            <p class="step-text">Tell us what you have, approximate volume, condition, and where the books are located.</p>
+          </div>
+          <div>
+            <span class="step-index">Step 02</span>
+            <h3 class="step-heading">Confirm &amp; coordinate</h3>
+            <p class="step-text">We review your note, arrange drop-off or pickup, or discuss a negotiable bulk price.</p>
+          </div>
+          <div>
+            <span class="step-index">Step 03</span>
+            <h3 class="step-heading">Shelved for others</h3>
+            <p class="step-text">Accepted books are catalogued and placed in the Foundation's first community library.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTRIBUTION / BULK PURCHASE FORM -->
+      <section id="contribute-form" class="section-divider" aria-labelledby="form-heading">
+        <div class="form-intro">
+          <span class="label" id="form-heading">Submission Form</span>
+          <h2 class="section-title">Share your <em>collection.</em></h2>
+          <p class="prose">
+            Choose whether you are contributing books as a donation or offering a collection for negotiable bulk
+            purchase.
+          </p>
+        </div>
+
+        <!-- Optional Third-Party Embed Container (Typeform / Tally / Google Forms) -->
+        <div class="embed-wrapper" id="formEmbedContainer" aria-live="polite"></div>
+
+        <!-- Native Editorial Form (Default) -->
+        <div id="nativeFormContainer">
+          <div class="mode-tabs" role="tablist" aria-label="Submission type">
+            <button type="button" class="mode-tab" role="tab" id="tabDonate" aria-selected="true"
+              aria-controls="bookContributionForm" data-mode="donate">
+              Donate Books
+            </button>
+            <button type="button" class="mode-tab" role="tab" id="tabBulk" aria-selected="false"
+              aria-controls="bookContributionForm" data-mode="bulk">
+              Bulk Purchase (Negotiable)
+            </button>
+          </div>
+
+          <p class="mode-banner" id="modeBanner">
+            Thank you for helping seed our first library. Whether you have a handful of titles or a few boxes, let us
+            know what you would like to pass on.
+          </p>
+
+          <form class="book-form" id="bookContributionForm" novalidate>
+            <input type="hidden" name="submissionType" id="submissionType" value="Donate Books">
+
+            <!-- Spam honeypot -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="website">Website</label>
+              <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="fullName">
+                <label class="field-label" for="fullName">
+                  Full Name <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input type="text" id="fullName" name="fullName" required autocomplete="name"
+                  placeholder="Your name or organization">
+                <span class="field-error">Please enter your name.</span>
+              </div>
+
+              <div class="field" data-field="email">
+                <label class="field-label" for="email">
+                  Email Address <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+                <span class="field-error">Please enter a valid email address.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="phone">
+                <label class="field-label" for="phone">
+                  Phone / WhatsApp <span class="opt">Optional</span>
+                </label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+60 12-345 6789">
+              </div>
+
+              <div class="field" data-field="location">
+                <label class="field-label" for="location">
+                  City / State <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input type="text" id="location" name="location" required placeholder="e.g. Shah Alam, Selangor">
+                <span class="field-error">Please share your general location.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="quantity">
+                <label class="field-label" for="quantity">
+                  Estimated Quantity <span class="req" aria-hidden="true">*</span>
+                </label>
+                <select id="quantity" name="quantity" required>
+                  <option value="">Select approximate volume</option>
+                  <option value="1–10 books">1–10 books</option>
+                  <option value="11–30 books">11–30 books</option>
+                  <option value="31–50 books">31–50 books</option>
+                  <option value="50+ books / multiple boxes">50+ books / multiple boxes</option>
+                </select>
+                <span class="field-error">Please select an estimated quantity.</span>
+              </div>
+
+              <div class="field" data-field="condition">
+                <label class="field-label" for="condition">
+                  Overall Condition <span class="req" aria-hidden="true">*</span>
+                </label>
+                <select id="condition" name="condition" required>
+                  <option value="">Select book condition</option>
+                  <option value="Like new">Like new — minimal signs of use</option>
+                  <option value="Good">Good — minor wear, clean pages</option>
+                  <option value="Mixed">Mixed — mostly readable</option>
+                  <option value="Needs inspection">Unsure / needs inspection</option>
+                </select>
+                <span class="field-error">Please choose the overall condition.</span>
+              </div>
+            </div>
+
+            <!-- Bulk-Only Negotiable Fields -->
+            <div class="bulk-only" id="bulkFields">
+              <div class="field-row">
+                <div class="field" data-field="askingTerms">
+                  <label class="field-label" for="askingTerms">
+                    Price / Terms <span class="opt">Negotiable</span>
+                  </label>
+                  <input type="text" id="askingTerms" name="askingTerms"
+                    placeholder="e.g. Open to negotiation, or RM ___ for the lot">
+                </div>
+
+                <div class="field" data-field="catalogLink">
+                  <label class="field-label" for="catalogLink">
+                    List or Photos Link <span class="opt">Optional</span>
+                  </label>
+                  <input type="url" id="catalogLink" name="catalogLink"
+                    placeholder="https://drive.google.com/...">
+                  <span class="field-error">Please enter a valid URL starting with https:// or http://.</span>
+                </div>
+              </div>
+            </div>
+
+            <fieldset class="field">
+              <legend class="field-label">Book Categories <span class="opt">Optional · Select any</span></legend>
+              <div class="chip-group">
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Philosophy & Thought">
+                  <span>Philosophy</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Literature & Fiction">
+                  <span>Literature</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="History & Society">
+                  <span>History</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Finance & Work">
+                  <span>Finance &amp; Work</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Science & Knowledge">
+                  <span>Science</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Youth & Self-Growth">
+                  <span>Youth &amp; Self-Growth</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Bahasa Melayu">
+                  <span>Bahasa Melayu</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="categories" value="Mixed Collection">
+                  <span>Mixed</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend class="field-label">Preferred Handover</legend>
+              <div class="chip-group">
+                <label class="chip-option">
+                  <input type="radio" name="handover" value="Flexible" checked>
+                  <span>Flexible</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="handover" value="Drop-off">
+                  <span>Drop-off</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="handover" value="Pickup (to be arranged)">
+                  <span>Pickup</span>
+                </label>
+                <label class="chip-option">
+                  <input type="radio" name="handover" value="Courier / Shipping">
+                  <span>Courier</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field" data-field="notes">
+              <label class="field-label" for="notes">
+                Titles, Notes, or Background <span class="opt">Optional</span>
+              </label>
+              <textarea id="notes" name="notes"
+                placeholder="Share notable authors, languages, box count, or any details about your collection."></textarea>
+            </div>
+
+            <div class="form-status" id="formStatus" role="alert" aria-live="polite"></div>
+
+            <div class="submit-row">
+              <button type="submit" class="btn-submit" id="submitBtn">
+                <span id="submitBtnText">Submit Donation Offer</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <span class="form-footnote" id="formFootnote">
+                We review every note personally and reply to arrange next steps.
+              </span>
+            </div>
+          </form>
+
+          <!-- Confirmation State -->
+          <div class="confirmation" id="confirmationPanel" aria-live="polite">
+            <h3>Thank you — <em>note prepared.</em></h3>
+            <p id="confirmationMessage">
+              Here is a summary of your submission. We appreciate your part in building the Foundation's first library.
+            </p>
+            <div class="summary-box" id="summaryBox"></div>
+            <div class="confirmation-actions">
+              <button type="button" class="btn-secondary" id="copySummaryBtn">Copy Summary</button>
+              <button type="button" class="btn-secondary" id="resetFormBtn">Submit Another</button>
+            </div>
+            <p class="preview-note" id="previewNote" style="display: none;">
+              Preview mode: this page is currently running without a live inbox endpoint or embedded Typeform URL, so
+              your details have not been sent externally yet. You can copy the summary above while the form endpoint is
+              connected.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Back to home</a> — <a href="about.html">About</a> | <a href="writings.html">Writings</a><br>
+        &copy; 2021 -
+        <script>document.write(new Date().getFullYear())</script> Muhammad Al-Imran Abdul Rahim (MALIM)
+      </p>
+    </footer>
+  </div>
+
+  <script src="rubber-band.js"></script>
+  <script>
+    /**
+     * FORM INTEGRATION CONFIGURATION
+     * Choose one provider without changing page layout or theme:
+     *
+     * 1. 'tally'    -> Embeds your live Tally form (dynamic height, transparent background).
+     *                  Set `tallyFormId` to your public Tally form ID (NEVER put your Tally API key here).
+     * 2. 'local'    -> Native HTML editorial form with validation + copyable summary preview.
+     * 3. 'endpoint' -> Posts the native HTML form via JSON to Formspree, Web3Forms, or Google Apps Script.
+     *                  Set `endpointUrl` to your live URL (e.g. 'https://formspree.io/f/xxxxxxx').
+     * 4. 'typeform' -> Renders an embedded Typeform inside #formEmbedContainer.
+     *                  Set `typeformId` to your live Typeform ID (e.g. 'AbCdEf12').
+     * 5. 'iframe'   -> Renders any embeddable form (Google Forms, Airtable, etc.).
+     *                  Set `embedUrl` to the provider's embed URL.
+     */
+    const FORM_CONFIG = {
+      provider: 'tally', // 'tally' | 'local' | 'endpoint' | 'typeform' | 'iframe'
+      tallyFormId: 'Z9JVVV',
+      endpointUrl: '',
+      typeformId: '',
+      embedUrl: '',
+      embedTitle: 'First Library — Book Contribution & Bulk Purchase'
+    };
+
+    (function () {
+      const embedContainer = document.getElementById('formEmbedContainer');
+      const nativeContainer = document.getElementById('nativeFormContainer');
+
+      function scrollToForm() {
+        document.getElementById('contribute-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Activate Tally dynamic-height embed when configured
+      if (FORM_CONFIG.provider === 'tally' && FORM_CONFIG.tallyFormId) {
+        nativeContainer.style.display = 'none';
+        embedContainer.classList.add('active', 'tally');
+        document.querySelectorAll('[data-select-mode]').forEach((btn) => {
+          btn.addEventListener('click', scrollToForm);
+        });
+
+        const iframe = document.createElement('iframe');
+        const embedSrc = `https://tally.so/embed/${encodeURIComponent(FORM_CONFIG.tallyFormId)}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
+        iframe.setAttribute('data-tally-src', embedSrc);
+        iframe.loading = 'lazy';
+        iframe.width = '100%';
+        iframe.height = '700';
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('marginheight', '0');
+        iframe.setAttribute('marginwidth', '0');
+        iframe.title = FORM_CONFIG.embedTitle;
+        embedContainer.appendChild(iframe);
+
+        const fallback = document.createElement('p');
+        fallback.className = 'embed-fallback';
+        fallback.innerHTML = `Having trouble viewing the form? <a href="https://tally.so/r/${encodeURIComponent(FORM_CONFIG.tallyFormId)}" target="_blank" rel="noopener">Open it directly on Tally ↗</a>`;
+        embedContainer.appendChild(fallback);
+
+        const tallyScript = document.createElement('script');
+        tallyScript.src = 'https://tally.so/widgets/embed.js';
+        tallyScript.async = true;
+        tallyScript.onload = () => {
+          if (typeof Tally !== 'undefined') Tally.loadEmbeds();
+        };
+        document.body.appendChild(tallyScript);
+        return;
+      }
+
+      // Activate Typeform or generic iframe embed when configured
+      if (FORM_CONFIG.provider === 'typeform' && FORM_CONFIG.typeformId) {
+        nativeContainer.style.display = 'none';
+        embedContainer.classList.add('active');
+        document.querySelectorAll('[data-select-mode]').forEach((btn) => {
+          btn.addEventListener('click', scrollToForm);
+        });
+        const tfDiv = document.createElement('div');
+        tfDiv.setAttribute('data-tf-live', FORM_CONFIG.typeformId);
+        tfDiv.style.width = '100%';
+        tfDiv.style.minHeight = '560px';
+        embedContainer.appendChild(tfDiv);
+        const tfScript = document.createElement('script');
+        tfScript.src = 'https://embed.typeform.com/next/embed.js';
+        tfScript.async = true;
+        document.body.appendChild(tfScript);
+        return;
+      }
+
+      if (FORM_CONFIG.provider === 'iframe' && FORM_CONFIG.embedUrl) {
+        nativeContainer.style.display = 'none';
+        embedContainer.classList.add('active');
+        document.querySelectorAll('[data-select-mode]').forEach((btn) => {
+          btn.addEventListener('click', scrollToForm);
+        });
+        const iframe = document.createElement('iframe');
+        iframe.src = FORM_CONFIG.embedUrl;
+        iframe.title = FORM_CONFIG.embedTitle;
+        iframe.loading = 'lazy';
+        embedContainer.appendChild(iframe);
+        return;
+      }
+
+      // Native editorial form logic
+      const form = document.getElementById('bookContributionForm');
+      const tabDonate = document.getElementById('tabDonate');
+      const tabBulk = document.getElementById('tabBulk');
+      const modeBanner = document.getElementById('modeBanner');
+      const submissionTypeInput = document.getElementById('submissionType');
+      const quantitySelect = document.getElementById('quantity');
+      const bulkFields = document.getElementById('bulkFields');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const formStatus = document.getElementById('formStatus');
+      const confirmationPanel = document.getElementById('confirmationPanel');
+      const confirmationMessage = document.getElementById('confirmationMessage');
+      const summaryBox = document.getElementById('summaryBox');
+      const previewNote = document.getElementById('previewNote');
+      const copySummaryBtn = document.getElementById('copySummaryBtn');
+      const resetFormBtn = document.getElementById('resetFormBtn');
+
+      const quantityOptions = {
+        donate: [
+          '1–10 books',
+          '11–30 books',
+          '31–50 books',
+          '50+ books / multiple boxes'
+        ],
+        bulk: [
+          '50–150 books',
+          '150–500 books',
+          '500–1,000 books',
+          '1,000+ books / full lot'
+        ]
+      };
+
+      const modeCopy = {
+        donate: {
+          type: 'Donate Books',
+          banner: 'Thank you for helping seed our first library. Whether you have a handful of titles or a few boxes, let us know what you would like to pass on.',
+          button: 'Submit Donation Offer'
+        },
+        bulk: {
+          type: 'Bulk Purchase (Negotiable)',
+          banner: 'Open to purchasing quality collections, shop clearances, or estate libraries in bulk. Share an estimate and terms — pricing is always open to fair negotiation.',
+          button: 'Request Bulk Offer'
+        }
+      };
+
+      let currentMode = 'donate';
+
+      function setMode(mode, shouldScroll) {
+        currentMode = mode === 'bulk' ? 'bulk' : 'donate';
+        const isBulk = currentMode === 'bulk';
+
+        tabDonate.setAttribute('aria-selected', String(!isBulk));
+        tabBulk.setAttribute('aria-selected', String(isBulk));
+        submissionTypeInput.value = modeCopy[currentMode].type;
+        modeBanner.textContent = modeCopy[currentMode].banner;
+        submitBtnText.textContent = modeCopy[currentMode].button;
+        bulkFields.classList.toggle('visible', isBulk);
+
+        // Refresh quantity options tailored to contribution vs bulk scale
+        const previousValue = quantitySelect.value;
+        quantitySelect.innerHTML = '<option value="">Select approximate volume</option>';
+        quantityOptions[currentMode].forEach((label) => {
+          const opt = document.createElement('option');
+          opt.value = label;
+          opt.textContent = label;
+          if (label === previousValue) opt.selected = true;
+          quantitySelect.appendChild(opt);
+        });
+
+        clearFieldError('quantity');
+        hideStatus();
+
+        // Ensure form is visible if user switched from confirmation state
+        if (confirmationPanel.classList.contains('visible')) {
+          confirmationPanel.classList.remove('visible');
+          form.style.display = '';
+          modeBanner.style.display = '';
+        }
+
+        if (shouldScroll) {
+          document.getElementById('contribute-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      tabDonate.addEventListener('click', () => setMode('donate', false));
+      tabBulk.addEventListener('click', () => setMode('bulk', false));
+
+      document.querySelectorAll('[data-select-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => setMode(btn.getAttribute('data-select-mode'), true));
+      });
+
+      function setFieldError(name, show) {
+        const wrapper = form.querySelector(`[data-field="${name}"]`);
+        if (wrapper) wrapper.classList.toggle('has-error', show);
+      }
+
+      function clearFieldError(name) {
+        setFieldError(name, false);
+      }
+
+      function showStatus(msg) {
+        formStatus.textContent = msg;
+        formStatus.classList.add('visible');
+      }
+
+      function hideStatus() {
+        formStatus.textContent = '';
+        formStatus.classList.remove('visible');
+      }
+
+      // Live clear error on input
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.addEventListener('input', () => {
+          if (el.name) clearFieldError(el.name);
+        });
+        el.addEventListener('change', () => {
+          if (el.name) clearFieldError(el.name);
+        });
+      });
+
+      function validateForm() {
+        let valid = true;
+        let firstInvalid = null;
+
+        const check = (name, condition) => {
+          setFieldError(name, !condition);
+          if (!condition) {
+            valid = false;
+            if (!firstInvalid) {
+              firstInvalid = form.querySelector(`[name="${name}"]`);
+            }
+          }
+        };
+
+        const fullName = form.fullName.value.trim();
+        const email = form.email.value.trim();
+        const location = form.location.value.trim();
+        const quantity = form.quantity.value.trim();
+        const condition = form.condition.value.trim();
+        const catalogLink = form.catalogLink.value.trim();
+
+        check('fullName', fullName.length > 0);
+        check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+        check('location', location.length > 0);
+        check('quantity', quantity.length > 0);
+        check('condition', condition.length > 0);
+
+        if (currentMode === 'bulk' && catalogLink.length > 0) {
+          check('catalogLink', /^https?:\/\/.+/i.test(catalogLink));
+        } else {
+          clearFieldError('catalogLink');
+        }
+
+        if (!valid && firstInvalid) {
+          firstInvalid.focus();
+          showStatus('Please complete the highlighted required fields before submitting.');
+        }
+
+        return valid;
+      }
+
+      function collectPayload() {
+        const categories = Array.from(form.querySelectorAll('input[name="categories"]:checked'))
+          .map((input) => input.value);
+        const handoverInput = form.querySelector('input[name="handover"]:checked');
+
+        const payload = {
+          type: submissionTypeInput.value,
+          name: form.fullName.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim() || 'Not provided',
+          location: form.location.value.trim(),
+          quantity: form.quantity.value.trim(),
+          condition: form.condition.value.trim(),
+          categories: categories.length ? categories.join(', ') : 'Not specified',
+          handover: handoverInput ? handoverInput.value : 'Flexible',
+          notes: form.notes.value.trim() || 'None'
+        };
+
+        if (currentMode === 'bulk') {
+          payload.askingTerms = form.askingTerms.value.trim() || 'Open to negotiation';
+          payload.catalogLink = form.catalogLink.value.trim() || 'Not provided';
+        }
+
+        return payload;
+      }
+
+      function formatSummary(p) {
+        const lines = [
+          `Type: ${p.type}`,
+          `Name: ${p.name}`,
+          `Email: ${p.email}`,
+          `Phone / WhatsApp: ${p.phone}`,
+          `Location: ${p.location}`,
+          `Estimated Quantity: ${p.quantity}`,
+          `Condition: ${p.condition}`
+        ];
+        if (currentMode === 'bulk') {
+          lines.push(`Price / Terms: ${p.askingTerms}`);
+          lines.push(`List / Photos Link: ${p.catalogLink}`);
+        }
+        lines.push(`Categories: ${p.categories}`);
+        lines.push(`Preferred Handover: ${p.handover}`);
+        lines.push(`Notes: ${p.notes}`);
+        return lines.join('\n');
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideStatus();
+
+        // Ignore spam bots
+        if (form.website.value) return;
+
+        if (!validateForm()) return;
+
+        const payload = collectPayload();
+        const summaryText = formatSummary(payload);
+
+        if (FORM_CONFIG.provider === 'endpoint' && FORM_CONFIG.endpointUrl) {
+          submitBtn.disabled = true;
+          submitBtnText.textContent = 'Sending...';
+
+          try {
+            const response = await fetch(FORM_CONFIG.endpointUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              throw new Error('Submission failed');
+            }
+
+            summaryBox.textContent = summaryText;
+            confirmationMessage.textContent =
+              'Your submission has been received. We will review the details and follow up regarding next steps.';
+            previewNote.style.display = 'none';
+            form.style.display = 'none';
+            modeBanner.style.display = 'none';
+            confirmationPanel.classList.add('visible');
+          } catch (err) {
+            showStatus('We could not send your submission right now. Please try again in a moment.');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtnText.textContent = modeCopy[currentMode].button;
+          }
+          return;
+        }
+
+        // Local preview fallback (honest & immediately usable)
+        summaryBox.textContent = summaryText;
+        confirmationMessage.textContent =
+          'Here is your prepared book ' +
+          (currentMode === 'bulk' ? 'bulk offer' : 'donation') +
+          ' summary. Thank you for contributing to the Foundation\'s first library.';
+        previewNote.style.display = 'block';
+        form.style.display = 'none';
+        modeBanner.style.display = 'none';
+        confirmationPanel.classList.add('visible');
+      });
+
+      copySummaryBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(summaryBox.textContent);
+          copySummaryBtn.textContent = 'Copied';
+          setTimeout(() => {
+            copySummaryBtn.textContent = 'Copy Summary';
+          }, 2000);
+        } catch (err) {
+          // Select text fallback for restricted clipboard contexts
+          const range = document.createRange();
+          range.selectNodeContents(summaryBox);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copySummaryBtn.textContent = 'Selected';
+          setTimeout(() => {
+            copySummaryBtn.textContent = 'Copy Summary';
+          }, 2000);
+        }
+      });
+
+      resetFormBtn.addEventListener('click', () => {
+        form.reset();
+        setMode(currentMode, false);
+        confirmationPanel.classList.remove('visible');
+        form.style.display = '';
+        modeBanner.style.display = '';
+        document.getElementById('contribute-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    })();
+  </script>
+</body>
+
+</html>

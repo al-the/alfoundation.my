@@ -727,7 +727,7 @@
       display: block;
     }
 
-    /* ── EMBED CONTAINER (TYPEFORM / TALLY / GOOGLE FORM) ── */
+    /* ── EMBED CONTAINER (TALLY / TYPEFORM / GOOGLE FORM) ── */
     .embed-wrapper {
       display: none;
       width: 100%;
@@ -740,12 +740,47 @@
       display: block;
     }
 
+    .embed-wrapper.tally {
+      border: none;
+      background: transparent;
+      min-height: 600px;
+    }
+
     .embed-wrapper iframe {
       width: 100%;
-      height: 600px;
       border: 0;
       display: block;
       background: #fff;
+    }
+
+    .embed-wrapper:not(.tally) iframe {
+      height: 600px;
+    }
+
+    .embed-wrapper.tally iframe {
+      background: transparent;
+      min-height: 680px;
+    }
+
+    .embed-fallback {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      letter-spacing: .04em;
+      color: #999;
+    }
+
+    .embed-fallback a {
+      color: #555;
+      text-decoration: none;
+      border-bottom: 1px solid #ccc;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .embed-fallback a:hover {
+      color: #111;
+      border-color: #111;
     }
 
     /* ── CONFIRMATION PANEL ── */
@@ -1290,20 +1325,23 @@
      * FORM INTEGRATION CONFIGURATION
      * Choose one provider without changing page layout or theme:
      *
-     * 1. 'local'    -> Native HTML editorial form with validation + copyable summary preview (default).
-     * 2. 'endpoint' -> Posts the native HTML form via JSON to Formspree, Web3Forms, or Google Apps Script.
+     * 1. 'tally'    -> Embeds your live Tally form (dynamic height, transparent background).
+     *                  Set `tallyFormId` to your public Tally form ID (NEVER put your Tally API key here).
+     * 2. 'local'    -> Native HTML editorial form with validation + copyable summary preview.
+     * 3. 'endpoint' -> Posts the native HTML form via JSON to Formspree, Web3Forms, or Google Apps Script.
      *                  Set `endpointUrl` to your live URL (e.g. 'https://formspree.io/f/xxxxxxx').
-     * 3. 'typeform' -> Renders an embedded Typeform inside #formEmbedContainer.
+     * 4. 'typeform' -> Renders an embedded Typeform inside #formEmbedContainer.
      *                  Set `typeformId` to your live Typeform ID (e.g. 'AbCdEf12').
-     * 4. 'iframe'   -> Renders any embeddable form (Tally, Google Forms, Airtable, etc.).
+     * 5. 'iframe'   -> Renders any embeddable form (Google Forms, Airtable, etc.).
      *                  Set `embedUrl` to the provider's embed URL.
      */
     const FORM_CONFIG = {
-      provider: 'local', // 'local' | 'endpoint' | 'typeform' | 'iframe'
+      provider: 'tally', // 'tally' | 'local' | 'endpoint' | 'typeform' | 'iframe'
+      tallyFormId: 'Z9JVVV',
       endpointUrl: '',
       typeformId: '',
       embedUrl: '',
-      embedTitle: 'Library Book Contribution Form'
+      embedTitle: 'First Library — Book Contribution & Bulk Purchase'
     };
 
     (function () {
@@ -1312,6 +1350,42 @@
 
       function scrollToForm() {
         document.getElementById('contribute-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Activate Tally dynamic-height embed when configured
+      if (FORM_CONFIG.provider === 'tally' && FORM_CONFIG.tallyFormId) {
+        nativeContainer.style.display = 'none';
+        embedContainer.classList.add('active', 'tally');
+        document.querySelectorAll('[data-select-mode]').forEach((btn) => {
+          btn.addEventListener('click', scrollToForm);
+        });
+
+        const iframe = document.createElement('iframe');
+        const embedSrc = `https://tally.so/embed/${encodeURIComponent(FORM_CONFIG.tallyFormId)}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
+        iframe.setAttribute('data-tally-src', embedSrc);
+        iframe.src = embedSrc;
+        iframe.loading = 'lazy';
+        iframe.width = '100%';
+        iframe.height = '700';
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('marginheight', '0');
+        iframe.setAttribute('marginwidth', '0');
+        iframe.title = FORM_CONFIG.embedTitle;
+        embedContainer.appendChild(iframe);
+
+        const fallback = document.createElement('p');
+        fallback.className = 'embed-fallback';
+        fallback.innerHTML = `Having trouble viewing the form? <a href="https://tally.so/r/${encodeURIComponent(FORM_CONFIG.tallyFormId)}" target="_blank" rel="noopener">Open it directly on Tally ↗</a>`;
+        embedContainer.appendChild(fallback);
+
+        const tallyScript = document.createElement('script');
+        tallyScript.src = 'https://tally.so/widgets/embed.js';
+        tallyScript.async = true;
+        tallyScript.onload = () => {
+          if (typeof Tally !== 'undefined') Tally.loadEmbeds();
+        };
+        document.body.appendChild(tallyScript);
+        return;
       }
 
       // Activate Typeform or generic iframe embed when configured
